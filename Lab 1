@@ -1,1 +1,145 @@
 
+
+Thought for 1s
+
+The user has 
+search.py
+ open at line 293 — right inside 
+breadth_first_graph_search
+. Based on what I've already read, here's a complete explanation of all the search algorithms in the file:
+
+Search Algorithms in 
+search.py
+The file implements algorithms from Chapter 3–4 of the AIMA textbook (Artificial Intelligence: A Modern Approach). They all share the same interface:
+
+python
+algorithm(problem)  →  returns a Node (call .solution() to get the list of actions)
+🧱 Foundation: The 
+Problem
+ Class
+Every algorithm works on a 
+Problem
+ subclass that must implement:
+
+Method	Purpose
+actions(state)
+What moves are possible?
+result(state, action)
+What's the next state?
+goal_test(state)
+Have we arrived?
+h(node)
+Heuristic estimate to goal (for informed search)
+1️⃣ Uninformed Search (Blind)
+These algorithms have no knowledge of how close they are to the goal — they just explore systematically.
+
+🔵 Breadth-First Graph Search (BFS)
+python
+def breadth_first_graph_search(problem):
+Strategy: Explore nodes level by level (shallowest first).
+
+Data structure: deque (FIFO queue) — first in, first out.
+
+Level 0:  [Start]
+Level 1:  [A, B, C]
+Level 2:  [D, E, F, G, H]   ← explores all of level 1 before level 2
+✅ Complete — always finds a solution if one exists
+✅ Optimal — finds the shortest path (fewest steps)
+❌ Memory-heavy — stores all nodes in the frontier
+🟢 Depth-First Graph Search (DFS)
+python
+def depth_first_graph_search(problem):
+Strategy: Explore as deep as possible before backtracking.
+
+Data structure: Stack (LIFO) — last in, first out.
+
+Start → A → D → H   (goes deep first, backtracks when stuck)
+✅ Low memory — only stores the current path
+❌ Not optimal — may find a long solution when a short one exists
+❌ Can miss shorter paths
+🟡 Depth-Limited Search
+python
+def depth_limited_search(problem, limit=50):
+DFS with a maximum depth cap to prevent infinite loops.
+
+Returns 'cutoff' if it hits the limit without finding a solution.
+
+🟠 Iterative Deepening Search (IDS)
+python
+def iterative_deepening_search(problem):
+Runs Depth-Limited Search repeatedly with increasing depth limits: 0, 1, 2, 3, …
+
+limit=0 → limit=1 → limit=2 → ... → found!
+✅ Optimal like BFS
+✅ Low memory like DFS
+Best of both worlds for large search spaces
+⚪ Uniform Cost Search
+python
+def uniform_cost_search(problem):
+Expands the node with the lowest path cost so far (using a priority queue). Equivalent to BFS when all step costs are equal.
+
+✅ Optimal even with variable step costs
+2️⃣ Informed Search (Heuristic)
+These use a heuristic function 
+h(n)
+ to estimate the distance to the goal — they work smarter, not just harder.
+
+🔴 Best-First / Greedy Search
+python
+def best_first_graph_search(problem, f):
+The core engine for all informed algorithms. f is the function used to prioritize nodes.
+
+Uses a priority queue — always expands the node with the lowest 
+f(n)
+ value.
+
+When 
+f(n) = h(n)
+ → Greedy Best-First Search:
+
+Jumps straight toward the goal using the heuristic
+✅ Fast
+❌ Not guaranteed to be optimal
+⭐ A* Search
+python
+def astar_search(problem, h=None):
+f(n) = g(n) + h(n)
+
+Term	Meaning
+g(n)
+Actual cost from start to node n
+h(n)
+Estimated cost from n to goal
+f(n)
+Total estimated cost of the best path through n
+✅ Optimal — guaranteed to find the shortest path (if h is admissible — never overestimates)
+✅ Complete
+The gold standard of heuristic search
+🟣 Alpha-Beta Pruning (for Games — in 
+games.py
+)
+Related concept: cuts branches in a Minimax game tree that can't possibly affect the result, making AI game playing much faster.
+
+🆚 Algorithm Comparison
+Algorithm	Optimal?	Complete?	Memory	Uses Heuristic?
+BFS	✅ (equal costs)	✅	High	❌
+DFS	❌	❌	Low	❌
+Iterative Deepening	✅	✅	Low	❌
+Uniform Cost	✅	✅	High	❌
+Greedy Best-First	❌	❌	Medium	✅
+A*	✅	✅	High	✅
+🔄 How They All Connect
+Problem (actions, result, goal_test, h)
+         │
+         ▼
+   Search Algorithm
+   (BFS / DFS / A* / ...)
+         │
+         ▼
+   Node (state, parent, action, path_cost)
+         │
+         ▼
+   .solution()  →  list of actions from start to goal
+All algorithms explore a search tree made of 
+Node
+ objects. Each node stores its state, its parent, and the action that led to it — so once the goal is found, .solution() traces back the path.
